@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karten-Generator</title>
+    <!-- Tailwind für das Design und html2canvas für den Bilder-Download -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body class="bg-slate-50 p-4 md:p-8 flex flex-col md:flex-row gap-8 font-sans items-start min-h-screen">
+
+    <!-- Linke Seite: Eingabe -->
+    <div class="flex-1 w-full bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="text-xl font-bold mb-6 text-slate-800">Karten-Generator</h2>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-slate-700">Klassen- oder Objektname</label>
+                <input type="text" id="in-title" value="PIRANHAPFLANZE"
+                    class="w-full border border-slate-300 p-2 rounded" oninput="updateCard()">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-slate-700">Attribute (eins pro Zeile)</label>
+                <textarea id="in-attr" class="w-full border border-slate-300 p-2 rounded h-24 resize-none"
+                    oninput="updateCard()">Farbe : rot&#10;Position : Boden&#10;Zustand : aktiv</textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-slate-700">Methoden (eins pro Zeile)</label>
+                <textarea id="in-meth" class="w-full border border-slate-300 p-2 rounded h-24 resize-none"
+                    oninput="updateCard()">rausfahren()&#10;beißen()</textarea>
+            </div>
+
+            <button onclick="downloadCard()"
+                class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition mt-4">
+                Als Bild speichern
+            </button>
+        </div>
+    </div>
+
+    <!-- Rechte Seite: Live-Vorschau -->
+    <div class="flex-1 w-full flex flex-col items-center justify-center p-4">
+        <h3 class="text-sm font-semibold text-slate-400 mb-4 uppercase tracking-wider">Live Vorschau</h3>
+
+        <!-- Die eigentliche Karte -->
+        <div id="uml-card" class="bg-white border-2 border-black w-64 shadow-md text-sm">
+            <div id="out-title" class="border-b-2 border-black p-2 text-center font-bold break-words bg-slate-100">
+            </div>
+            <div id="out-attr" class="border-b-2 border-black p-2 min-h-[5rem] whitespace-pre-wrap break-words"></div>
+            <div id="out-meth" class="p-2 min-h-[5rem] whitespace-pre-wrap break-words"></div>
+        </div>
+    </div>
+
+    <script>
+        // Aktualisiert die Karte in Echtzeit
+        function updateCard() {
+            document.getElementById('out-title').innerText = document.getElementById('in-title').value || '\u00A0';
+            document.getElementById('out-attr').innerText = document.getElementById('in-attr').value || '\u00A0';
+            document.getElementById('out-meth').innerText = document.getElementById('in-meth').value || '\u00A0';
+        }
+
+        // Wandelt die HTML-Karte in ein PNG um und lädt es herunter
+        function downloadCard() {
+            const card = document.getElementById('uml-card');
+            const title = document.getElementById('in-title').value.trim() || 'Karte';
+
+            html2canvas(card, { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = title + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        // Initiale Ausführung beim Laden der Seite
+        updateCard();
+    </script>
+</body>
+
+</html>
